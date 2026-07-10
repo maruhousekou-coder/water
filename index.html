@@ -3,540 +3,2180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>マグナム・NEO トラブルシューティング</title>
+<title>フローチャート集</title>
 <style>
-:root {
-  color-scheme: light;
-  --ink: #17202a;
-  --muted: #667085;
-  --line: #d8dee8;
-  --paper: #ffffff;
-  --bg: #f4f6f8;
-  --blue: #1f5d8f;
-  --green: #2d7d46;
-  --amber: #9a6200;
-  --red: #b42318;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
-  font-size: 16px;
-  line-height: 1.55;
-}
-button { font: inherit; }
-#app {
-  max-width: 520px;
-  min-height: 100vh;
-  margin: 0 auto;
-  background: #f9fafb;
-}
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 58px;
-  padding: 10px 12px;
-  color: #fff;
-  background: var(--blue);
-  box-shadow: 0 2px 10px rgba(18, 27, 38, .18);
-}
-.topbar h1 {
-  flex: 1;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-.nav-btn {
-  min-width: 44px;
-  min-height: 40px;
-  border: 1px solid rgba(255,255,255,.35);
-  border-radius: 8px;
-  background: rgba(255,255,255,.16);
-  color: #fff;
-  font-weight: 700;
-}
-.home { padding: 18px 14px 28px; }
-.lead {
-  margin: 10px 2px 18px;
-}
-.lead h2 {
-  margin: 0 0 6px;
-  font-size: 20px;
-  line-height: 1.3;
-}
-.lead p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.flow-list, .choices, .actions {
-  display: grid;
-  gap: 10px;
-}
-.flow-btn, .choice-btn, .primary-btn, .secondary-btn {
-  width: 100%;
-  min-height: 58px;
-  border-radius: 8px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.flow-btn {
-  display: grid;
-  grid-template-columns: 8px 1fr auto;
-  gap: 12px;
-  align-items: center;
-  padding: 16px 14px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  text-align: left;
-  box-shadow: 0 1px 4px rgba(18, 27, 38, .06);
-}
-.flow-mark {
-  width: 8px;
-  height: 42px;
-  border-radius: 8px;
-  background: var(--blue);
-}
-.flow-title {
-  display: block;
-  font-weight: 800;
-  font-size: 16px;
-}
-.flow-sub {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.chev { color: var(--muted); font-weight: 900; }
-.notice {
-  margin-top: 18px;
-  padding: 12px;
-  border: 1px solid #ead59d;
-  border-radius: 8px;
-  background: #fff8e6;
-  color: #644400;
-  font-size: 13px;
-}
-.flow { padding: 14px; }
-.step {
-  margin: 0 0 10px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: right;
-}
-.panel {
-  margin-bottom: 12px;
-  padding: 18px 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper);
-  box-shadow: 0 1px 5px rgba(18, 27, 38, .06);
-}
-.badge {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-}
-.badge.q { background: #eaf2fb; color: var(--blue); }
-.badge.i { background: #fff3d6; color: var(--amber); }
-.question {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.5;
-}
-.hint, .detail {
-  margin-top: 12px;
-  padding: 10px 11px;
-  border-left: 4px solid var(--line);
-  border-radius: 6px;
-  background: #f6f8fb;
-  color: #475467;
-  font-size: 13px;
-}
-.choice-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 15px 14px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  text-align: left;
-  font-weight: 700;
-}
-.choice-btn:active, .flow-btn:active {
-  transform: scale(.99);
-  background: #eef6ff;
-}
-.primary-btn {
-  border: 0;
-  background: var(--blue);
-  color: #fff;
-  font-weight: 800;
-}
-.secondary-btn {
-  border: 1px solid var(--blue);
-  background: #fff;
-  color: var(--blue);
-  font-weight: 800;
-}
-.result {
-  border-width: 2px;
-}
-.result.self { border-color: #73c287; background: #f2fbf5; }
-.result.maintenance { border-color: #f29b91; background: #fff5f4; }
-.result.warning { border-color: #e7bd66; background: #fff9eb; }
-.result-label {
-  margin: 0 0 5px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-}
-.result h2 {
-  margin: 0 0 14px;
-  font-size: 20px;
-  line-height: 1.35;
-}
-.kv {
-  margin: 12px 0 0;
-}
-.kv dt {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-}
-.kv dd {
-  margin: 3px 0 0;
-  font-size: 15px;
-}
-.path {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.path strong { color: #475467; }
-.actions { margin-top: 12px; }
-@media (max-width: 360px) {
-  body { font-size: 15px; }
-  .question { font-size: 17px; }
-  .flow-title { font-size: 15px; }
-}
+:root{color-scheme:light;--ink:#17202a;--muted:#667085;--line:#d8dee8;--paper:#fff;--bg:#f4f6f8;--accent:#b42318}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;font-size:16px;line-height:1.55}
+button{font:inherit}
+#app{max-width:520px;min-height:100vh;margin:0 auto;background:#f9fafb}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;min-height:58px;padding:10px 12px;color:#fff;background:var(--accent);box-shadow:0 2px 10px rgba(18,27,38,.18)}
+.topbar h1{flex:1;margin:0;font-size:15px;font-weight:700;line-height:1.35}
+.nav-btn{min-width:44px;min-height:40px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.home{padding:18px 14px 28px}
+.lead{margin:10px 2px 18px}
+.lead h2{margin:0 0 6px;font-size:20px;line-height:1.3}
+.lead p{margin:0;color:var(--muted);font-size:13px}
+.flow-list,.choices,.actions{display:grid;gap:10px}
+.flow-btn,.choice-btn,.primary-btn,.secondary-btn{width:100%;min-height:58px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flow-btn{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;padding:16px 14px;border:1px solid var(--line);background:var(--paper);text-align:left;box-shadow:0 1px 4px rgba(18,27,38,.06)}
+.flow-mark{width:8px;height:42px;border-radius:8px;background:var(--accent)}
+.flow-title{display:block;font-weight:800;font-size:16px}
+.flow-sub{display:block;margin-top:2px;color:var(--muted);font-size:12px}
+.chev{color:var(--muted);font-weight:900}
+.flow{padding:14px}
+.step{margin:0 0 10px;color:var(--muted);font-size:12px;text-align:right}
+.panel{margin-bottom:12px;padding:18px 16px;border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:0 1px 5px rgba(18,27,38,.06)}
+.badge{display:inline-block;margin-bottom:10px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.q{background:#eaf2fb;color:#1f5d8f}
+.badge.i{background:#fff3d6;color:#9a6200}
+.question{margin:0;font-size:19px;font-weight:800;line-height:1.5}
+.hint,.detail{margin-top:12px;padding:10px 11px;border-left:4px solid var(--line);border-radius:6px;background:#f6f8fb;color:#475467;font-size:13px}
+.hint-img{display:block;max-width:100%;margin-top:10px;border-radius:8px;border:1px solid var(--line)}
+.choice-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left;font-weight:700}
+.choice-btn:active,.flow-btn:active{transform:scale(.99);background:#eef6ff}
+.primary-btn{border:0;background:var(--accent);color:#fff;font-weight:800}
+.secondary-btn{border:1px solid var(--accent);background:#fff;color:var(--accent);font-weight:800}
+.result{border-width:2px}
+.result.self{border-color:#73c287;background:#f2fbf5}
+.result.maintenance{border-color:#f29b91;background:#fff5f4}
+.result.warning{border-color:#e7bd66;background:#fff9eb}
+.result-label{margin:0 0 5px;color:var(--muted);font-size:12px;font-weight:800}
+.result h2{margin:0 0 14px;font-size:20px;line-height:1.35}
+.kv{margin:12px 0 0}
+.kv dt{color:var(--muted);font-size:12px;font-weight:800}
+.kv dd{margin:3px 0 0;font-size:15px}
+.path{margin-top:14px;color:var(--muted);font-size:12px}
+.path strong{color:#475467}
+.actions{margin-top:12px}
 </style>
 </head>
 <body>
 <div id="app"></div>
-
 <script>
-const RESULTS = {
-  no_start: {
-    r1: ["①", "電気系異常", "整備部へ連絡", "", "maintenance"],
-    r2: ["②", "リモコン、セレクタ、電工ドラム不良", "ポンプから電源供給しているものを取り外して始動確認", "いずれかの電線の短絡等が原因", "self"],
-    r3: ["③", "スターター不良", "整備部へ連絡", "クランキングのしすぎに注意", "maintenance"],
-    r4: ["④", "バッテリー不良", "ジャンプスタート、電解液補充、バッテリー交換", "逆接、ショート注意", "self"],
-    r5: ["⑤", "燃料不足", "給油", "燃料ポンプのエア抜きを行う", "self"],
-    r6: ["⑥", "エンジン燃料系統異常", "整備部へ連絡", "", "maintenance"]
-  },
-  stops: {
-    r1: ["①", "給水圧力センサー不良", "整備部へ連絡（センサー一時無効化を検討）", "無効化した場合、フィルター確認をこまめに行う", "maintenance"],
-    r2: ["②", "1〜2次フィルター詰り", "フィルター交換", "", "self"],
-    r3: ["③", "ブースターポンプ異常", "エンジン停止時にベルトの張り・亀裂等を確認し、整備部へ連絡", "", "maintenance"],
-    r4: ["④", "ポンプ傾斜過大", "傾きを修正し、ポンプと水位が平行になるように調整", "センサー位置と水路との位置関係に注意", "self"],
-    r5: ["⑤", "給水量不足", "ポンプ給水ラインの水漏れを確認。水漏れ箇所は修理する", "場合によっては整備部へ連絡", "self"],
-    r6: ["⑥", "1次フィルター確認", "1次フィルター交換", "", "self"],
-    r7: ["⑦", "水中ポンプ等不良", "吸上げ・吐出能力を確認し、不良であれば入替", "", "self"],
-    r8: ["⑧", "水位センサー異常", "整備部へ連絡", "清掃等で復帰の可能性あり", "maintenance"],
-    r9: ["⑨", "ポンプクランクオイル不良", "漏れ、圧力を確認し、整備部へ報告", "", "maintenance"],
-    r10: ["⑩", "エンジンオーバーヒート", "特に夏場や養生等で外気取入れが困難な場合に多発。側面扉を開放し外気を十分に導入して再確認", "再発しない場合でも整備部へ連絡", "maintenance"],
-    r11: ["⑪", "エンジンオイル不良", "エンジンオイルの量、漏れ等を確認し、整備部へ連絡", "", "maintenance"],
-    r12: ["⑫", "エアクリーナー不良", "インジケーターが赤なら内部フィルターを取り外し、エアブローで清掃して再始動", "清掃後に再発する場合は整備部へ状況報告", "self"],
-    r13: ["⑬", "フューエルエレメント状態確認", "エレメント、セパレーターにエアや水が混入しているか確認し、整備部へ連絡", "", "maintenance"],
-    contact: ["-", "原因特定不可", "整備部へ連絡", "確認結果を整理して状況報告する", "maintenance"]
-  },
-  no_spray: {
-    r1: ["①", "エア不足", "エアタンクドレンバルブ、および各部エア漏れ確認", "エアが溜まらない場合、整備部へ連絡", "self"],
-    r2: ["②", "リミットスイッチ不良", "シリンダーリミットスイッチの作動確認。整備部へ連絡", "", "maintenance"],
-    r3: ["③", "PLCユニット不良", "操作盤、PLCユニット各部の点灯状態を確認し、整備部へ連絡", "", "maintenance"],
-    r4: ["④", "電気系統不良", "整備部へ連絡", "", "maintenance"],
-    r5: ["⑤", "電磁弁不良", "整備部へ連絡", "", "maintenance"],
-    r6: ["⑥", "エア経路確認", "コンプレッサー流量、セーフティセレクターを含む各部エア漏れ確認。漏れ箇所は修理・交換", "", "self"],
-    r7: ["⑦", "24V電源系統確認", "リモコン、セレクター、電工ドラムを順に交換して動作確認", "電源コネクタ根本に不具合が生じやすい", "self"],
-    r8: ["⑧", "整備部へ連絡", "整備部へ連絡", "", "maintenance"]
-  },
-  pressure: {
-    r1: ["①", "サーボモーター不良", "整備部へ連絡。サーボモーター写真等を送付", "エンジン回転が制御不能の可能性あり", "maintenance"],
-    r2: ["②", "高圧ライン詰り", "ポンプ吐出部、セレクタ、アタッチメントそれぞれのブローを行う。セレクタやアタッチメントに詰りがある場合は交換", "", "self"],
-    r3: ["③", "ポンプ〜アタッチメント間水漏れ", "高圧ホース、カプラー、セレクター、アタッチメント各部の水漏れ確認。増し締めや該当部品交換", "", "self"],
-    r4: ["④", "ポンプ内部水漏れ", "2次フィルターの状態も確認してから整備部へ連絡", "", "maintenance"],
-    r5: ["⑤", "高圧ライン詰り（ラプチャー作動）", "ラプチャーディスク交換後、ポンプ吐出部・セレクタ・アタッチメントをブロー", "ノズル詰りの可能性が高いため、アタッチメントのノズル確認推奨", "self"],
-    r6: ["⑥", "ブースターポンプ不良", "ベルト張り調整、または整備部へ連絡", "", "maintenance"],
-    r7: ["⑦", "水漏れ修理", "増し締めやホース交換等", "", "self"],
-    r8: ["⑧", "2次フィルター詰り等", "フィルター交換", "2次フィルターや水タンク内に繊維状の異物がある場合、整備部へ連絡", "self"],
-    r9: ["⑨", "水タンク水位確認", "水タンク内の水位、およびポンプの傾きを確認。傾きがある場合は水平になるよう修正", "チェックバルブの可能性もあり", "self"],
-    r10: ["⑩", "エア漏れ等", "エアタンクドレンバルブや各部エア漏れを確認。エアが溜まらない場合は整備部へ連絡", "", "self"],
-    r11: ["⑪", "ノズル（アタッチメント）交換", "ノズル（アタッチメント）を交換", "噴射されている水が大きく広がっている場合、ノズルが広がっている", "self"],
-    r12: ["⑫", "ニューマチックバルブ等不良", "噴射時の給水タンク戻り水を確認してから整備部へ連絡", "チェックバルブの可能性もあり", "maintenance"]
-  }
-};
-
-const TREES = [
-  {
-    id: "no_start",
-    title: "エンジン始動不可時",
-    subtitle: "電源、セル、燃料を順に確認",
-    color: "#b42318",
-    start: "power",
-    nodes: {
-      power: q("電源が入りますか？", "", [["YES　電源が入る", "starter"], ["NO　電源が入らない", "warn_lamp"]]),
-      warn_lamp: q("操作盤の警告灯は点灯していますか？", "ブレーカートリップ／制御盤CPトリップを確認", [["非点灯", "r1"], ["点灯", "r2"]]),
-      starter: q("セルが回りますか？", "クランキングは1回5秒まで、最大5回まで", [["YES　セルが回る", "fuel"], ["NO　セルが回らない", "battery"]]),
-      battery: q("24Vバッテリーに異常がありますか？", "電圧・電解液量を確認", [["異常なし", "r3"], ["異常あり", "r4"]]),
-      fuel: q("燃料は残っていますか？", "", [["燃料あり", "r6"], ["燃料なし", "r5"]])
-    }
-  },
-  {
-    id: "stops",
-    title: "エンジン始動後停止時",
-    subtitle: "停止タイミング、機種、警告灯から確認",
-    color: "#9a6200",
-    start: "timing",
-    nodes: {
-      timing: q("停止タイミングはいつですか？", "", [["エンジン回転上昇時", "neo_pressure_lamp"], ["始動数秒後", "machine"]]),
-      machine: q("機種はどちらですか？", "", [["マグナム", "mag_lamp"], ["NEO", "neo_pressure_lamp"]]),
-
-      neo_pressure_lamp: q("給水予圧異常の警告灯、またはerror表示がありますか？", "NEO側の分岐です。操作盤と給水圧力表示を確認します", [["YES　異常表示あり", "neo_display"], ["NO　異常表示なし", "tank_level"]]),
-      neo_display: q("給水圧力表示（アナログ・デジタル）に異常がありますか？", "", [["表示等異常あり", "r1"], ["異常なし", "filter2"]]),
-      filter2: q("2次以降フィルターに詰り・汚れがありますか？", "", [["詰り・汚れあり", "r2"], ["なし", "booster"]]),
-      booster: q("ブースターポンプのベルト・水漏れに異常がありますか？", "", [["異常あり", "r3"], ["異常なし", "tank_level"]]),
-      tank_level: q("水タンク（トラック）に傾きがありますか？", "センサー位置と水路との位置関係に注意して確認", [["傾きあり", "r4"], ["正常", "contact"]]),
-
-      mag_lamp: q("操作盤で点灯している警告灯はどれですか？", "", [["タンク水位異常点灯", "mag_water_leak"], ["ポンプ油圧異常点灯", "r9"], ["エンジン水温異常点灯", "overheat"], ["エンジン油圧異常点灯", "r11"], ["点灯なし・不明", "air_cleaner"]]),
-      mag_water_leak: q("給水経路に水漏れがありますか？", "ポンプ給水ラインを目視で確認", [["水漏れあり", "r5"], ["水漏れなし", "filter1"]]),
-      filter1: q("1次フィルターに汚れ・詰りがありますか？", "", [["汚れ・詰りあり", "r6"], ["なし", "sub_pump"]]),
-      sub_pump: q("水中ポンプ／ジェットメイトの動作は良好ですか？", "吸上げ・吐出能力を確認", [["良好", "r8"], ["不良", "r7"]]),
-      overheat: i("冷却系を確認し、側面扉を開放して外気を十分に導入してください。", "冷却水量、漏れ、ホース潰れ、ラジエーターコア等を確認", "overheat_again"),
-      overheat_again: q("確認後に再発しますか？", "", [["再発する", "r10"], ["再発しない", "r10"]]),
-      air_cleaner: q("エアクリーナーのインジケーターに反応がありますか？", "", [["反応あり", "air_cleaner_clean"], ["反応なし", "fuel_element"]]),
-      air_cleaner_clean: q("エアクリーナー清掃後に再発しますか？", "", [["再発する", "r12"], ["再発しない", "r12"]]),
-      fuel_element: i("フューエルエレメントの状態を確認してください。", "エレメント、セパレーターにエアや水の混入がないか確認", "r13")
-    }
-  },
-  {
-    id: "no_spray",
-    title: "噴射不可時",
-    subtitle: "クラッチ、噴射ON、エア・24Vを確認",
-    color: "#1f5d8f",
-    start: "clutch",
-    nodes: {
-      clutch: q("クラッチは入りますか？", "運転準備ONの状態で確認", [["入る", "spray_on"], ["入らない", "air_lamp"]]),
-      air_lamp: q("操作盤でエア圧異常が点灯していますか？", "", [["YES　点灯", "r1"], ["NO　点灯なし", "limit"]]),
-      limit: q("クラッチ入切が点滅していますか？（マグナムのみ）", "", [["YES　点滅", "r2"], ["NO　点滅なし", "pc_run"]]),
-      pc_run: q("PC RUN が点灯していますか？", "", [["YES　点灯", "r3"], ["NO　点灯なし", "r4"]]),
-      spray_on: q("噴射ON（操作盤点灯）はできますか？", "", [["できる（水が出ない）", "r5"], ["できない", "air_route"]]),
-      air_route: q("コンプレッサーエア流量、またはエア経路漏れに異常がありますか？", "", [["異常・漏れあり", "r6"], ["異常なし", "power24"]]),
-      power24: q("24V電源系統確認後、噴射ONできますか？", "リモコン、セレクター、電工ドラムを順に交換して確認", [["できる", "r7"], ["できない", "r8"]])
-    }
-  },
-  {
-    id: "pressure",
-    title: "噴射圧力異常時",
-    subtitle: "圧力変動、水漏れ、給水・エア圧を確認",
-    color: "#2d7d46",
-    start: "rpm",
-    nodes: {
-      rpm: q("圧力変動とエンジン回転数は連動していますか？", "圧力が極端に変動する場合の確認", [["連動して変化する", "r1"], ["変化なし", "pressure_level"]]),
-      pressure_level: q("噴射圧力の状態はどちらですか？", "", [["高い（エンジン停止）", "r2"], ["低い", "hose_leak"]]),
-      hose_leak: q("ポンプ〜アタッチメント間に水漏れがありますか？", "高圧ホース、カプラー、セレクター、アタッチメント各部を確認", [["水漏れあり", "r3"], ["水漏れなし", "pump_leak"]]),
-      pump_leak: q("ポンプ本体から水漏れがありますか？", "", [["水漏れあり", "leak_place"], ["水漏れなし", "feed_pressure"]]),
-      leak_place: q("水漏れ箇所はどちらですか？", "", [["ポンプ本体", "r4"], ["ラプチャー（安全弁）", "r5"]]),
-      feed_pressure: q("給水圧力は正常ですか？（0.3MPa以上）", "", [["低い", "booster"], ["正常", "air_pressure"]]),
-      booster: q("ブースターポンプの水漏れ・ベルトに異常がありますか？", "", [["異常あり", "r6"], ["異常なし", "filter_to_pump"]]),
-      filter_to_pump: q("1次フィルター〜ポンプ間に水漏れがありますか？", "", [["水漏れあり", "r7"], ["水漏れなし", "filter2"]]),
-      filter2: q("2次フィルターに詰りがありますか？", "", [["詰りあり", "r8"], ["詰りなし", "tank_level"]]),
-      tank_level: q("水タンク水位やポンプの傾きに異常がありますか？", "", [["異常あり", "r9"], ["異常なし", "air_pressure"]]),
-      air_pressure: q("エア圧力は正常ですか？（0.4MPa以上）", "", [["低い", "r10"], ["正常", "nozzle"]]),
-      nozzle: q("ノズル（アタッチメント）の噴射状態は正常ですか？", "噴射されている水が大きく広がっている場合、ノズルが広がっている", [["不良", "r11"], ["正常", "r12"]])
-    }
-  }
-];
-
-function q(text, hint, choices) { return { type: "q", text, hint, choices }; }
-function i(text, detail, next) { return { type: "i", text, detail, next }; }
-
-let state = { treeId: null, nodeId: null, history: [] };
-
-function tree() { return TREES.find(item => item.id === state.treeId); }
-function node() { return tree().nodes[state.nodeId]; }
-function resultData(treeId, resultId) { return RESULTS[treeId][resultId]; }
-function esc(value) {
-  return String(value || "").replace(/[&<>"']/g, ch => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[ch])).replace(/\n/g, "<br>");
-}
-
-function render() {
-  document.getElementById("app").innerHTML = state.treeId ? renderFlow() : renderHome();
-  bind();
-}
-
-function renderHome() {
-  const cards = TREES.map(t => `
-    <button class="flow-btn" data-tree="${t.id}">
-      <span class="flow-mark" style="background:${t.color}"></span>
-      <span>
-        <span class="flow-title">${esc(t.title)}</span>
-        <span class="flow-sub">${esc(t.subtitle)}</span>
-      </span>
-      <span class="chev">›</span>
-    </button>
-  `).join("");
-  return `
-    <header class="topbar"><h1>マグナム・NEO トラブルシューティング</h1></header>
-    <main class="home">
-      <section class="lead">
-        <h2>症状を選んで確認を進めてください</h2>
-        <p>PDFの故障探求フローチャートをスマホでタップできる形に整理しています。</p>
-      </section>
-      <section class="flow-list">${cards}</section>
-      <p class="notice">判断に迷う場合、重大な異常が疑われる場合は整備部へ連絡してください。</p>
-    </main>`;
-}
-
-function renderFlow() {
-  const t = tree();
-  const n = node();
-  const isResult = n === undefined && resultData(t.id, state.nodeId);
-  const content = isResult ? renderResult(t, state.nodeId) : renderNode(t, n);
-  const back = state.history.length ? `<button class="nav-btn" id="back">戻る</button>` : "";
-  return `
-    <header class="topbar" style="background:${t.color}">
-      ${back}
-      <h1>${esc(t.title)}</h1>
-      <button class="nav-btn" id="home">TOP</button>
-    </header>
-    <main class="flow">
-      <p class="step">ステップ ${state.history.length + 1}</p>
-      ${content}
-    </main>`;
-}
-
-function renderNode(t, n) {
-  if (n.type === "i") {
-    return `
-      <section class="panel">
-        <span class="badge i">確認作業</span>
-        <p class="question">${esc(n.text)}</p>
-        ${n.detail ? `<div class="detail">${esc(n.detail)}</div>` : ""}
-      </section>
-      <button class="primary-btn" data-next="${n.next}" style="background:${t.color}">確認したので次へ</button>`;
-  }
-  const choices = n.choices.map(([label, next]) => `
-    <button class="choice-btn" data-next="${next}">
-      <span>${esc(label)}</span><span class="chev">›</span>
-    </button>`).join("");
-  return `
-    <section class="panel">
-      <span class="badge q">確認項目</span>
-      <p class="question">${esc(n.text)}</p>
-      ${n.hint ? `<div class="hint">${esc(n.hint)}</div>` : ""}
-    </section>
-    <section class="choices">${choices}</section>`;
-}
-
-function renderResult(t, id) {
-  const [no, cause, action, note, sev] = resultData(t.id, id);
-  const label = sev === "self" ? "現場で確認・対応" : sev === "warning" ? "状況報告" : "整備部へ連絡";
-  const path = state.history.map(stepId => {
-    const item = t.nodes[stepId];
-    return item ? item.text : stepId;
-  }).join(" → ");
-  return `
-    <section class="panel result ${sev}">
-      <p class="result-label">${esc(no)}　${esc(label)}</p>
-      <h2>${esc(cause)}</h2>
-      <dl class="kv">
-        <dt>対応</dt>
-        <dd>${esc(action)}</dd>
-      </dl>
-      ${note ? `<dl class="kv"><dt>備考</dt><dd>${esc(note)}</dd></dl>` : ""}
-      <p class="path"><strong>確認ルート</strong><br>${esc(path)}</p>
-    </section>
-    <section class="actions">
-      <button class="primary-btn" id="restart" style="background:${t.color}">この症状を最初から確認</button>
-      <button class="secondary-btn" id="home">症状選択に戻る</button>
-    </section>`;
-}
-
-function bind() {
-  document.querySelectorAll("[data-tree]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const nextTree = TREES.find(item => item.id === btn.dataset.tree);
-      state = { treeId: nextTree.id, nodeId: nextTree.start, history: [] };
-      render();
-      scrollTo(0, 0);
-    });
-  });
-  document.querySelectorAll("[data-next]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state.history.push(state.nodeId);
-      state.nodeId = btn.dataset.next;
-      render();
-      scrollTo(0, 0);
-    });
-  });
-  document.querySelectorAll("#home").forEach(btn => {
-    btn.addEventListener("click", () => {
-      state = { treeId: null, nodeId: null, history: [] };
-      render();
-      scrollTo(0, 0);
-    });
-  });
-  const back = document.getElementById("back");
-  if (back) {
-    back.addEventListener("click", () => {
-      state.nodeId = state.history.pop();
-      render();
-      scrollTo(0, 0);
-    });
-  }
-  const restart = document.getElementById("restart");
-  if (restart) {
-    restart.addEventListener("click", () => {
-      const t = tree();
-      state = { treeId: t.id, nodeId: t.start, history: [] };
-      render();
-      scrollTo(0, 0);
-    });
-  }
-}
-
-function validate() {
-  const errors = [];
-  for (const t of TREES) {
-    for (const [id, n] of Object.entries(t.nodes)) {
-      const targets = n.type === "q" ? n.choices.map(choice => choice[1]) : [n.next];
-      for (const target of targets) {
-        if (!t.nodes[target] && !RESULTS[t.id][target]) errors.push(`${t.id}:${id} -> ${target}`);
+const DATA = {
+  "TREES": [
+    {
+      "id": "tree_0",
+      "title": "①-1【 マグナム 】エンジン始動不可時",
+      "subtitle": "電源、セル、燃料を順に確認",
+      "color": "#b42318",
+      "start": "power",
+      "nodes": {
+        "power": {
+          "type": "q",
+          "text": "電源が入りますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　電源が入る",
+              "starter"
+            ],
+            [
+              "NO　電源が入らない",
+              "warn_lamp"
+            ]
+          ]
+        },
+        "warn_lamp": {
+          "type": "q",
+          "text": "操作盤の警告灯は点灯していますか？",
+          "hint": "ブレーカートリップ／制御盤CPトリップを確認",
+          "choices": [
+            [
+              "非点灯",
+              "r1"
+            ],
+            [
+              "点灯",
+              "r2"
+            ]
+          ]
+        },
+        "starter": {
+          "type": "q",
+          "text": "セルが回りますか？",
+          "hint": "クランキングは1回5秒まで、最大5回まで",
+          "choices": [
+            [
+              "YES　セルが回る",
+              "fuel"
+            ],
+            [
+              "NO　セルが回らない",
+              "battery"
+            ]
+          ]
+        },
+        "battery": {
+          "type": "q",
+          "text": "24Vバッテリーに異常がありますか？",
+          "hint": "電圧・電解液量を確認",
+          "choices": [
+            [
+              "異常なし",
+              "r3"
+            ],
+            [
+              "異常あり",
+              "r4"
+            ]
+          ]
+        },
+        "fuel": {
+          "type": "q",
+          "text": "燃料は残っていますか？",
+          "hint": "",
+          "choices": [
+            [
+              "燃料あり",
+              "r6"
+            ],
+            [
+              "燃料なし",
+              "r5"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "tree_1",
+      "title": "①-2【 マグナム 】エンジン始動後停止時",
+      "subtitle": "停止タイミング、機種、警告灯から確認",
+      "color": "#9a6200",
+      "start": "timing",
+      "nodes": {
+        "timing": {
+          "type": "q",
+          "text": "停止タイミングはいつですか？",
+          "hint": "",
+          "choices": [
+            [
+              "エンジン回転上昇時",
+              "neo_pressure_lamp"
+            ],
+            [
+              "始動数秒後",
+              "machine"
+            ]
+          ]
+        },
+        "machine": {
+          "type": "q",
+          "text": "機種はどちらですか？",
+          "hint": "",
+          "choices": [
+            [
+              "マグナム",
+              "mag_lamp"
+            ],
+            [
+              "NEO",
+              "neo_pressure_lamp"
+            ]
+          ]
+        },
+        "neo_pressure_lamp": {
+          "type": "q",
+          "text": "給水予圧異常の警告灯、またはerror表示がありますか？",
+          "hint": "NEO側の分岐です。操作盤と給水圧力表示を確認します",
+          "choices": [
+            [
+              "YES　異常表示あり",
+              "neo_display"
+            ],
+            [
+              "NO　異常表示なし",
+              "tank_level"
+            ]
+          ]
+        },
+        "neo_display": {
+          "type": "q",
+          "text": "給水圧力表示（アナログ・デジタル）に異常がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "表示等異常あり",
+              "r1"
+            ],
+            [
+              "異常なし",
+              "filter2"
+            ]
+          ]
+        },
+        "filter2": {
+          "type": "q",
+          "text": "2次以降フィルターに詰り・汚れがありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "詰り・汚れあり",
+              "r2"
+            ],
+            [
+              "なし",
+              "booster"
+            ]
+          ]
+        },
+        "booster": {
+          "type": "q",
+          "text": "ブースターポンプのベルト・水漏れに異常がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "異常あり",
+              "r3"
+            ],
+            [
+              "異常なし",
+              "tank_level"
+            ]
+          ]
+        },
+        "tank_level": {
+          "type": "q",
+          "text": "水タンク（トラック）に傾きがありますか？",
+          "hint": "センサー位置と水路との位置関係に注意して確認",
+          "choices": [
+            [
+              "傾きあり",
+              "r4"
+            ],
+            [
+              "正常",
+              "contact"
+            ]
+          ]
+        },
+        "mag_lamp": {
+          "type": "q",
+          "text": "操作盤で点灯している警告灯はどれですか？",
+          "hint": "",
+          "choices": [
+            [
+              "タンク水位異常点灯",
+              "mag_water_leak"
+            ],
+            [
+              "ポンプ油圧異常点灯",
+              "r9"
+            ],
+            [
+              "エンジン水温異常点灯",
+              "overheat"
+            ],
+            [
+              "エンジン油圧異常点灯",
+              "r11"
+            ],
+            [
+              "点灯なし・不明",
+              "air_cleaner"
+            ]
+          ]
+        },
+        "mag_water_leak": {
+          "type": "q",
+          "text": "給水経路に水漏れがありますか？",
+          "hint": "ポンプ給水ラインを目視で確認",
+          "choices": [
+            [
+              "水漏れあり",
+              "r5"
+            ],
+            [
+              "水漏れなし",
+              "filter1"
+            ]
+          ]
+        },
+        "filter1": {
+          "type": "q",
+          "text": "1次フィルターに汚れ・詰りがありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "汚れ・詰りあり",
+              "r6"
+            ],
+            [
+              "なし",
+              "sub_pump"
+            ]
+          ]
+        },
+        "sub_pump": {
+          "type": "q",
+          "text": "水中ポンプ／ジェットメイトの動作は良好ですか？",
+          "hint": "吸上げ・吐出能力を確認",
+          "choices": [
+            [
+              "良好",
+              "r8"
+            ],
+            [
+              "不良",
+              "r7"
+            ]
+          ]
+        },
+        "overheat": {
+          "type": "i",
+          "text": "冷却系を確認し、側面扉を開放して外気を十分に導入してください。",
+          "detail": "冷却水量、漏れ、ホース潰れ、ラジエーターコア等を確認",
+          "next": "overheat_again"
+        },
+        "overheat_again": {
+          "type": "q",
+          "text": "確認後に再発しますか？",
+          "hint": "",
+          "choices": [
+            [
+              "再発する",
+              "r10"
+            ],
+            [
+              "再発しない",
+              "r10"
+            ]
+          ]
+        },
+        "air_cleaner": {
+          "type": "q",
+          "text": "エアクリーナーのインジケーターに反応がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "反応あり",
+              "air_cleaner_clean"
+            ],
+            [
+              "反応なし",
+              "fuel_element"
+            ]
+          ]
+        },
+        "air_cleaner_clean": {
+          "type": "q",
+          "text": "エアクリーナー清掃後に再発しますか？",
+          "hint": "",
+          "choices": [
+            [
+              "再発する",
+              "r12"
+            ],
+            [
+              "再発しない",
+              "r12"
+            ]
+          ]
+        },
+        "fuel_element": {
+          "type": "i",
+          "text": "フューエルエレメントの状態を確認してください。",
+          "detail": "エレメント、セパレーターにエアや水の混入がないか確認",
+          "next": "r13"
+        }
+      }
+    },
+    {
+      "id": "tree_2",
+      "title": "①-3【 マグナム 】噴射不可時",
+      "subtitle": "クラッチ、噴射ON、エア・24Vを確認",
+      "color": "#1f5d8f",
+      "start": "clutch",
+      "nodes": {
+        "clutch": {
+          "type": "q",
+          "text": "クラッチは入りますか？",
+          "hint": "運転準備ONの状態で確認",
+          "choices": [
+            [
+              "入る",
+              "spray_on"
+            ],
+            [
+              "入らない",
+              "air_lamp"
+            ]
+          ]
+        },
+        "air_lamp": {
+          "type": "q",
+          "text": "操作盤でエア圧異常が点灯していますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　点灯",
+              "r1"
+            ],
+            [
+              "NO　点灯なし",
+              "limit"
+            ]
+          ]
+        },
+        "limit": {
+          "type": "q",
+          "text": "クラッチ入切が点滅していますか？（マグナムのみ）",
+          "hint": "",
+          "choices": [
+            [
+              "YES　点滅",
+              "r2"
+            ],
+            [
+              "NO　点滅なし",
+              "pc_run"
+            ]
+          ]
+        },
+        "pc_run": {
+          "type": "q",
+          "text": "PC RUN が点灯していますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　点灯",
+              "r3"
+            ],
+            [
+              "NO　点灯なし",
+              "r4"
+            ]
+          ]
+        },
+        "spray_on": {
+          "type": "q",
+          "text": "噴射ON（操作盤点灯）はできますか？",
+          "hint": "",
+          "choices": [
+            [
+              "できる（水が出ない）",
+              "r5"
+            ],
+            [
+              "できない",
+              "air_route"
+            ]
+          ]
+        },
+        "air_route": {
+          "type": "q",
+          "text": "コンプレッサーエア流量、またはエア経路漏れに異常がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "異常・漏れあり",
+              "r6"
+            ],
+            [
+              "異常なし",
+              "power24"
+            ]
+          ]
+        },
+        "power24": {
+          "type": "q",
+          "text": "24V電源系統確認後、噴射ONできますか？",
+          "hint": "リモコン、セレクター、電工ドラムを順に交換して確認",
+          "choices": [
+            [
+              "できる",
+              "r7"
+            ],
+            [
+              "できない",
+              "r8"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "tree_3",
+      "title": "①-4【 マグナム 】噴射圧力異常時",
+      "subtitle": "圧力変動、水漏れ、給水・エア圧を確認",
+      "color": "#2d7d46",
+      "start": "rpm",
+      "nodes": {
+        "rpm": {
+          "type": "q",
+          "text": "圧力変動とエンジン回転数は連動していますか？",
+          "hint": "圧力が極端に変動する場合の確認",
+          "choices": [
+            [
+              "連動して変化する",
+              "r1"
+            ],
+            [
+              "変化なし",
+              "pressure_level"
+            ]
+          ]
+        },
+        "pressure_level": {
+          "type": "q",
+          "text": "噴射圧力の状態はどちらですか？",
+          "hint": "",
+          "choices": [
+            [
+              "高い（エンジン停止）",
+              "r2"
+            ],
+            [
+              "低い",
+              "hose_leak"
+            ]
+          ]
+        },
+        "hose_leak": {
+          "type": "q",
+          "text": "ポンプ〜アタッチメント間に水漏れがありますか？",
+          "hint": "高圧ホース、カプラー、セレクター、アタッチメント各部を確認",
+          "choices": [
+            [
+              "水漏れあり",
+              "r3"
+            ],
+            [
+              "水漏れなし",
+              "pump_leak"
+            ]
+          ]
+        },
+        "pump_leak": {
+          "type": "q",
+          "text": "ポンプ本体から水漏れがありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "水漏れあり",
+              "leak_place"
+            ],
+            [
+              "水漏れなし",
+              "feed_pressure"
+            ]
+          ]
+        },
+        "leak_place": {
+          "type": "q",
+          "text": "水漏れ箇所はどちらですか？",
+          "hint": "",
+          "choices": [
+            [
+              "ポンプ本体",
+              "r4"
+            ],
+            [
+              "ラプチャー（安全弁）",
+              "r5"
+            ]
+          ]
+        },
+        "feed_pressure": {
+          "type": "q",
+          "text": "給水圧力は正常ですか？（0.3MPa以上）",
+          "hint": "",
+          "choices": [
+            [
+              "低い",
+              "booster"
+            ],
+            [
+              "正常",
+              "air_pressure"
+            ]
+          ]
+        },
+        "booster": {
+          "type": "q",
+          "text": "ブースターポンプの水漏れ・ベルトに異常がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "異常あり",
+              "r6"
+            ],
+            [
+              "異常なし",
+              "filter_to_pump"
+            ]
+          ]
+        },
+        "filter_to_pump": {
+          "type": "q",
+          "text": "1次フィルター〜ポンプ間に水漏れがありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "水漏れあり",
+              "r7"
+            ],
+            [
+              "水漏れなし",
+              "filter2"
+            ]
+          ]
+        },
+        "filter2": {
+          "type": "q",
+          "text": "2次フィルターに詰りがありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "詰りあり",
+              "r8"
+            ],
+            [
+              "詰りなし",
+              "tank_level"
+            ]
+          ]
+        },
+        "tank_level": {
+          "type": "q",
+          "text": "水タンク水位やポンプの傾きに異常がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "異常あり",
+              "r9"
+            ],
+            [
+              "異常なし",
+              "air_pressure"
+            ]
+          ]
+        },
+        "air_pressure": {
+          "type": "q",
+          "text": "エア圧力は正常ですか？（0.4MPa以上）",
+          "hint": "",
+          "choices": [
+            [
+              "低い",
+              "r10"
+            ],
+            [
+              "正常",
+              "nozzle"
+            ]
+          ]
+        },
+        "nozzle": {
+          "type": "q",
+          "text": "ノズル（アタッチメント）の噴射状態は正常ですか？",
+          "hint": "噴射されている水が大きく広がっている場合、ノズルが広がっている",
+          "choices": [
+            [
+              "不良",
+              "r11"
+            ],
+            [
+              "正常",
+              "r12"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "tree_4",
+      "title": "②【 吸引車の不具合 】",
+      "subtitle": "",
+      "color": "#6c4ab6",
+      "start": "q1",
+      "nodes": {
+        "q1": {
+          "type": "q",
+          "text": "エンジンはかかりますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　かかる",
+              "q3"
+            ],
+            [
+              "NO　かからない",
+              "q2"
+            ]
+          ]
+        },
+        "q2": {
+          "type": "q",
+          "text": "燃料は十分に入っていますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　入っている",
+              "q4"
+            ],
+            [
+              "NO　入っていない",
+              "r1"
+            ]
+          ]
+        },
+        "q3": {
+          "type": "q",
+          "text": "PTOは入りますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　入ります。",
+              "q5"
+            ],
+            [
+              "NO　入りません。",
+              "q6"
+            ]
+          ]
+        },
+        "q5": {
+          "type": "q",
+          "text": "PTOに入れてから、回転数が上下しますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　します。",
+              "r3"
+            ],
+            [
+              "NO　しません。",
+              "q8"
+            ]
+          ]
+        },
+        "r1": {
+          "type": "q",
+          "text": "【 燃料不足 】<br>燃料を補給して、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r3": {
+          "type": "q",
+          "text": "【 ニュートラルセンサーの不具合 】",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "q6": {
+          "type": "q",
+          "text": "ギアはニュートラルに入っていますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　入っています。",
+              "q15"
+            ],
+            [
+              "NO　入っていませんでした。",
+              "r6"
+            ]
+          ]
+        },
+        "r6": {
+          "type": "q",
+          "text": "【 ギアをニュートラルに入れて、再始動 】",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "q15": {
+          "type": "q",
+          "text": "サイドブレーキはしっかりと引いてありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　引いてあります。",
+              "q7"
+            ],
+            [
+              "NO　引いてありませんでした。",
+              "r4"
+            ]
+          ]
+        },
+        "r4": {
+          "type": "q",
+          "text": "【 サイドブレーキを引いて、再始動 】",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "q7": {
+          "type": "q",
+          "text": "吸引ブロワーの回転式ハンドルは、ゼロの状態ですか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ゼロの状態です。",
+              "rb"
+            ],
+            [
+              "NO　少し回っていました。",
+              "r5"
+            ]
+          ]
+        },
+        "rb": {
+          "type": "q",
+          "text": "【 簡易診断では原因特定不明です 】\n※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "hint": "",
+          "choices": []
+        },
+        "r5": {
+          "type": "q",
+          "text": "【 回転式ハンドルをゼロに戻して、再始動をお願いします 】",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "q4": {
+          "type": "q",
+          "text": "エンジンのセルは回りますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　回ります。",
+              "rb"
+            ],
+            [
+              "NO　回りません。",
+              "r2"
+            ]
+          ]
+        },
+        "r2": {
+          "type": "q",
+          "text": "【 バッテリー切れ 】\nブースターケーブルを繋いで、エンジンを始動してください。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "q8": {
+          "type": "q",
+          "text": "吸引ブロワーのベルトは音が鳴りますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　鳴ります。",
+              "r7"
+            ],
+            [
+              "NO　鳴りません。",
+              "q9"
+            ]
+          ]
+        },
+        "q9": {
+          "type": "q",
+          "text": "吸引ブロワの回転ハンドルを回して、回転数は上がりますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　上がります。",
+              "q10"
+            ],
+            [
+              "NO　上がりません。",
+              "r11"
+            ]
+          ]
+        },
+        "q10": {
+          "type": "q",
+          "text": "十分な吸引力(-90hPa程度まで)上がりますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　上がります。",
+              "q12"
+            ],
+            [
+              "NO　上がりません。",
+              "q11"
+            ]
+          ]
+        },
+        "q11": {
+          "type": "q",
+          "text": "ブロワ駆動部に、吸気している(コックが空いている)部分はありませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ありました。",
+              "r8"
+            ],
+            [
+              "NO　ありません。",
+              "rb"
+            ]
+          ]
+        },
+        "q12": {
+          "type": "q",
+          "text": "三次キャッチャー、四次キャッチャーに十分な水が入っていますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　入っています。",
+              "q13"
+            ],
+            [
+              "NO　入っていませんでした。",
+              "r9"
+            ]
+          ]
+        },
+        "q13": {
+          "type": "q",
+          "text": "DPDの煤堆積メモリは３以下ですか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　３メモリ以下です。",
+              "q14"
+            ],
+            [
+              "NO　３メモリ以上です。",
+              "r10"
+            ]
+          ]
+        },
+        "q14": {
+          "type": "q",
+          "text": "エンジンチェックランプが点灯していますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　点灯しています。",
+              "rb"
+            ],
+            [
+              "NO　点灯していません。",
+              "rb"
+            ]
+          ]
+        },
+        "r7": {
+          "type": "q",
+          "text": "【 駆動部のベルト異常 】\n※一旦継続使用は可能だが、早めの対処が望ましい。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r8": {
+          "type": "q",
+          "text": "【 コックを閉めて、再始動をお願いします 】",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r9": {
+          "type": "q",
+          "text": "【 キャッチャータンクに規定量を給水して、再始動をお願いします 】",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r10": {
+          "type": "q",
+          "text": "【 手動にて溜まった煤を強制燃焼し、再始動をお願いします 】",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r11": {
+          "type": "q",
+          "text": "【 コントロールパネルのワイヤー異常 】",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "tree_5",
+      "title": "③【 セルローターの不具合 】",
+      "subtitle": "",
+      "color": "#0e7490",
+      "start": "q1",
+      "nodes": {
+        "q1": {
+          "type": "q",
+          "text": "セルローターから水は噴射しますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　噴射します。",
+              "q2"
+            ],
+            [
+              "NO　噴射しません。",
+              "q4"
+            ]
+          ]
+        },
+        "q2": {
+          "type": "q",
+          "text": "セルローターは水噴射時に回転しますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　回転します。",
+              "q3"
+            ],
+            [
+              "NO　回転しません。",
+              "r1"
+            ]
+          ]
+        },
+        "q3": {
+          "type": "q",
+          "text": "セルローターの回転時に、ブレるような感触がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あります。",
+              "r1"
+            ],
+            [
+              "NO　ありません。",
+              "rk"
+            ]
+          ]
+        },
+        "q4": {
+          "type": "q",
+          "text": "セルローターのハンドルを離して、スイッチが正常に戻りますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　戻ります。",
+              "q5"
+            ],
+            [
+              "NO　戻りません。",
+              "r7"
+            ]
+          ]
+        },
+        "q5": {
+          "type": "q",
+          "text": "セーフティセレクターに電源ランプは点灯していますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　しています。",
+              "q6"
+            ],
+            [
+              "NO　していません。",
+              "r2"
+            ]
+          ]
+        },
+        "q6": {
+          "type": "q",
+          "text": "セーフティセレクターの空気圧ゲージは、0.4以上ありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あります。",
+              "q7"
+            ],
+            [
+              "NO　ありません。",
+              "q10"
+            ]
+          ]
+        },
+        "q7": {
+          "type": "q",
+          "text": "セーフティセレクターとセルローター間のホースに抜けがありませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ありません。",
+              "q8"
+            ],
+            [
+              "NO　ありました。",
+              "r4"
+            ]
+          ]
+        },
+        "q8": {
+          "type": "q",
+          "text": "接続されたホースに、急な曲がりや折れはありませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ありません。",
+              "q9"
+            ],
+            [
+              "NO　ありました。",
+              "r4"
+            ]
+          ]
+        },
+        "q9": {
+          "type": "q",
+          "text": "セルローターのスイッチを左右共に握った時、セーフティセレクターに弁の切り替え音(プシュッ)はありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あります。",
+              "r5"
+            ],
+            [
+              "NO　ありません。",
+              "q13"
+            ]
+          ]
+        },
+        "q10": {
+          "type": "q",
+          "text": "コンプレッサーは稼働してますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　稼働してます。",
+              "q11"
+            ],
+            [
+              "NO　稼働してませんでした。",
+              "r3"
+            ]
+          ]
+        },
+        "q11": {
+          "type": "q",
+          "text": "コンプレッサーからセーフティセレクターまでのエアーホースに、抜けはありませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ありません。",
+              "q12"
+            ],
+            [
+              "NO　ありました。",
+              "r4"
+            ]
+          ]
+        },
+        "q12": {
+          "type": "q",
+          "text": "セーフティセレクターから、空気の漏れや水漏れはありませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あります。",
+              "rb"
+            ],
+            [
+              "NO　ありません。",
+              "rb"
+            ]
+          ]
+        },
+        "q13": {
+          "type": "q",
+          "text": "セルローターを交互に交換して、状況は改善しますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　改善しました。",
+              "r6"
+            ],
+            [
+              "NO　改善しません。",
+              "q14"
+            ]
+          ]
+        },
+        "q14": {
+          "type": "q",
+          "text": "セルローターが原因ではなく、セーフティセレクターとセルローター間のホースが原因だと判断します。\n\n不具合側のセーフティセレクターとセルローター間のジャバラホースを交換すると改善しましたか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　改善しました。",
+              "r7"
+            ],
+            [
+              "NO　改善しません。",
+              "rb"
+            ]
+          ]
+        },
+        "r1": {
+          "type": "q",
+          "text": "【 ノズル詰まり 】\n予備のセルローターと交換してください。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r2": {
+          "type": "q",
+          "text": "【 電源コードの不具合 】\n接続に異常が無ければ、コード自体の不具合が考えられます。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r3": {
+          "type": "q",
+          "text": "【 コンプレッサーの稼働確認 】\nコンプレッサーを稼働させ、再始動をお願いします。",
+          "hint": "",
+          "choices": []
+        },
+        "r4": {
+          "type": "q",
+          "text": "【 ホースの接続不良 】\nホース間のジョイントから空気が漏れていないか注意して、再始動してください。",
+          "hint": "",
+          "choices": []
+        },
+        "r5": {
+          "type": "q",
+          "text": "【 マグナムに関する以上の可能性あり 】\n最初に戻り、マグナムに関する診断をお願いします。",
+          "hint": "",
+          "choices": []
+        },
+        "r6": {
+          "type": "q",
+          "text": "【 セルローター本体の不具合 】\n予備のセルローターを交換してください。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r7": {
+          "type": "q",
+          "text": "【 ホース本体の不具合が原因 】\nお気を付けて作業をお願いします！",
+          "hint": "",
+          "choices": []
+        },
+        "r8": {
+          "type": "q",
+          "text": "【 セルロータースイッチの不具合 】\nスイッチを交換し、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "rb": {
+          "type": "q",
+          "text": "【 簡易診断では原因特定不明です 】\n※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "hint": "",
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "tree_6",
+      "title": "④【 SGの不具合 】",
+      "subtitle": "",
+      "color": "#1f5d8f",
+      "start": "q1",
+      "nodes": {
+        "q1": {
+          "type": "q",
+          "text": "SGは回転しますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　回転します。",
+              "q2"
+            ],
+            [
+              "NO　回転しません。",
+              "q3"
+            ]
+          ]
+        },
+        "q2": {
+          "type": "q",
+          "text": "SGを複数台稼働した時、回転数に差が出ますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　でます。",
+              "r1"
+            ],
+            [
+              "NO　でません。",
+              "r3"
+            ]
+          ]
+        },
+        "q3": {
+          "type": "q",
+          "text": "エアーホースを外して、刃は手で回りますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　回ります。",
+              "r2"
+            ],
+            [
+              "NO　回りません。",
+              "q4"
+            ]
+          ]
+        },
+        "q4": {
+          "type": "q",
+          "text": "SG本体の、ドーナツ型の留め金は浮いていませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　浮いています。",
+              "r4"
+            ],
+            [
+              "NO　浮いていません。",
+              "q5"
+            ]
+          ]
+        },
+        "q5": {
+          "type": "q",
+          "text": "SG本体の、ネジ部分(刃を取り付ける箇所)の”根元”を、スパナでつかんで回せますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　回せます。",
+              "q6"
+            ],
+            [
+              "NO　回りません。",
+              "r5"
+            ]
+          ]
+        },
+        "q6": {
+          "type": "q",
+          "text": "スパナで回したとき、同じ場所で回転が止まる感触がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あります。",
+              "r5"
+            ],
+            [
+              "NO　ありません。",
+              "r7"
+            ]
+          ]
+        },
+        "r1": {
+          "type": "q",
+          "text": "【 エアー不足(コンプレッサーの能力不足 】\n＜ 稼働台数目安(チッパー含め) ＞\n・PDS100：２台\n・PDS130：３台\n・PDS185：４台\n※現場状況で必要であれば、担当施工管理に相談をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r2": {
+          "type": "q",
+          "text": "SGにしっかりと潤滑油を差して、作業をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r3": {
+          "type": "q",
+          "text": "特に異常が見当たりません。\nお気を付けて作業をお願いします！",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r4": {
+          "type": "q",
+          "text": "【 緩みによる不備 】\n※予備のSGと交換してください。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r5": {
+          "type": "q",
+          "text": "【 SG本体の故障 】\n※中の回転羽根が折れている可能性が高いです。\n※予備のSGと交換してください。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r6": {
+          "type": "q",
+          "text": "※十分に潤滑油を差してから再度しばらく回転させ、少し様子を見てください。\n( 内部で固着してたのが直るかもしれません )\n※予備のSGに交換し、再始動してください。",
+          "hint": "ご安全に！",
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "tree_7",
+      "title": "⑤【 プラントの不具合 】",
+      "subtitle": "",
+      "color": "#2d7d46",
+      "start": "q1",
+      "nodes": {
+        "q1": {
+          "type": "q",
+          "text": "クリーンアイからグラウドポンプを経由して、PH調整機下のタンクへ水は出ていますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　出ています。",
+              "r1"
+            ],
+            [
+              "NO　出ていません。",
+              "q2"
+            ]
+          ]
+        },
+        "q2": {
+          "type": "q",
+          "text": "クリーンアイに入れたフレコンバックは、除去開始直後 もしくは交換直後ですか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　直後です。",
+              "r2"
+            ],
+            [
+              "NO　ちがいます。",
+              "q3"
+            ]
+          ]
+        },
+        "q3": {
+          "type": "q",
+          "text": "プラントで使用しているφ50mmホースは、ホースバンドとビニールテープでしっかりと口をふさいでいますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ふさいでいます。",
+              "q4"
+            ],
+            [
+              "NO　ふさいでいませんでした。",
+              "r3"
+            ]
+          ]
+        },
+        "q4": {
+          "type": "q",
+          "text": "グラウドポンプの下は、濡れていませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　濡れています。",
+              "q5"
+            ],
+            [
+              "NO　濡れていません。",
+              "r4"
+            ]
+          ]
+        },
+        "q5": {
+          "type": "q",
+          "text": "グラウドポンプは、正常に稼働していますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　しています。",
+              "q6"
+            ],
+            [
+              "NO　不具合があります。",
+              "r6"
+            ]
+          ]
+        },
+        "q6": {
+          "type": "q",
+          "text": "グラウドポンプの回転方向はあっていますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あっています。",
+              "r1"
+            ],
+            [
+              "NO　まちがっていました。",
+              "r6"
+            ]
+          ]
+        },
+        "r1": {
+          "type": "q",
+          "text": "お気を付けて作業をお願いします！",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r2": {
+          "type": "q",
+          "text": "クリーンアイ内部に少し除去水が溜まるまで、1時間ほどグラウドポンプの稼働を停めてから、再度運転を試してください。",
+          "hint": "( ある程度の水が溜まらないと、グラウドポンプが吸い上げない場合があります )",
+          "choices": []
+        },
+        "r3": {
+          "type": "q",
+          "text": "φ50mmホースの口に、ホースバンドとビニールテープにてしっかりと隙間を塞ぎ、再始動をお願いします。",
+          "hint": "※少しでも空気を吸う場所があると、グラウドポンプが水を吸い上げることができません。",
+          "choices": []
+        },
+        "r4": {
+          "type": "q",
+          "text": "【 グラウドポンプ：ホースのやぶれ 】\n※予備のホースと交換して、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r5": {
+          "type": "q",
+          "text": "【 グラウドポンプに関する不具合の可能性 】\n※最初に戻り、グラウドポンプに関する診断をお願いします。",
+          "hint": "",
+          "choices": []
+        },
+        "r6": {
+          "type": "q",
+          "text": "【 回転方向の不具合 】\n※正しい回転方向に注意して、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "tree_8",
+      "title": "⑥【 グラウドポンプの不具合 】",
+      "subtitle": "",
+      "color": "#9a6200",
+      "start": "q1",
+      "nodes": {
+        "q1": {
+          "type": "q",
+          "text": "電源は入りますか？\n( ブレーカーがすぐに落ちませんか？ )",
+          "hint": "",
+          "choices": [
+            [
+              "YES　大丈夫です。",
+              "q2"
+            ],
+            [
+              "NO　電源が入りません。",
+              "r1"
+            ]
+          ]
+        },
+        "q2": {
+          "type": "q",
+          "text": "グラウドポンプが稼働して、少ししたら本体のブレーカーが落ちますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　落ちます。",
+              "q3"
+            ],
+            [
+              "NO　大丈夫です。",
+              "r2"
+            ]
+          ]
+        },
+        "q3": {
+          "type": "q",
+          "text": "グラウドポンプ上部の回転ハンドルを、低速いっぱいに回してから稼働させると、中のベルトは回りますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　回りました。",
+              "q4"
+            ],
+            [
+              "NO　回りません。",
+              "r1"
+            ]
+          ]
+        },
+        "q4": {
+          "type": "q",
+          "text": "上部の回転ハンドルをゆっくりと高速側に回すと、回転速度があがり、正常に動きますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　動きました。",
+              "r2"
+            ],
+            [
+              "NO　動きません。",
+              "rb"
+            ]
+          ]
+        },
+        "r1": {
+          "type": "q",
+          "text": "【 本体内部で漏電している可能性あり 】\n※グラウドポンプを養生すると同時に、担当施工管理に交換の相談をお願いします。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r2": {
+          "type": "q",
+          "text": "お気を付けて作業をお願いします！",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "rb": {
+          "type": "q",
+          "text": "【 簡易診断では原因特定不明です 】",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "tree_9",
+      "title": "⑦【 PH調整機の不具合 】",
+      "subtitle": "",
+      "color": "#b42318",
+      "start": "q1",
+      "nodes": {
+        "q1": {
+          "type": "q",
+          "text": "ノッチタンクへ、定期的に十分な水量が流れていきますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　流れます。",
+              "q2"
+            ],
+            [
+              "NO　流れません。",
+              "q5"
+            ]
+          ]
+        },
+        "q2": {
+          "type": "q",
+          "text": "PH調整機が稼働した時に、表示されるPHは下がりますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　下がります。",
+              "r1"
+            ],
+            [
+              "NO　下がりません。",
+              "q3"
+            ]
+          ]
+        },
+        "q3": {
+          "type": "q",
+          "text": "炭酸ガスに十分な残量はありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あります。",
+              "q4"
+            ],
+            [
+              "NO　ありませんでした。",
+              "r4"
+            ]
+          ]
+        },
+        "q4": {
+          "type": "q",
+          "text": "操作盤の”ガス解放弁ツマミ”が、”閉”になっていませんか？<br>( 正常：自動 )",
+          "hint": "",
+          "choices": [
+            [
+              "YES　なっていました。",
+              "q7"
+            ],
+            [
+              "NO　なっていません。",
+              "r3"
+            ]
+          ]
+        },
+        "q5": {
+          "type": "q",
+          "text": "上部のカバー(蝶ネジで留まっている)を外して、内部の配管に不具合は見当たりませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　見当たりません。",
+              "q6"
+            ],
+            [
+              "NO　不具合を見つけました。",
+              "r2"
+            ]
+          ]
+        },
+        "q6": {
+          "type": "q",
+          "text": "内部にある”ラッパ状の吸い込み口(蝶ネジ留め)”を外して、配管内部に白い付着物がありますか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　あります。",
+              "r7"
+            ],
+            [
+              "NO　ありません。",
+              "q8"
+            ]
+          ]
+        },
+        "q7": {
+          "type": "q",
+          "text": "上部のカバー(蝶ネジで留まっている)を外して、内部の炭酸ガス用の配管(透明で10cmほど)は抜けていませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　抜けていません。",
+              "q9"
+            ],
+            [
+              "NO　抜けてました。",
+              "r5"
+            ]
+          ]
+        },
+        "q8": {
+          "type": "q",
+          "text": "外した\"ラッパ状の吸い込み口”には、黒色のゴム(Oリング)が付いていましたか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ありました。",
+              "rb"
+            ],
+            [
+              "NO　ありませんでした。",
+              "r6"
+            ]
+          ]
+        },
+        "q9": {
+          "type": "q",
+          "text": "外部の、炭酸ガスを繋いでいるホースに緩みはありませんか？",
+          "hint": "",
+          "choices": [
+            [
+              "YES　ありません。",
+              "q10"
+            ],
+            [
+              "NO　緩んでました。",
+              "r8"
+            ]
+          ]
+        },
+        "q10": {
+          "type": "q",
+          "text": "内部の電熱部(円柱状の、温度が上がる青い部品)の、下部からガス漏れはありませんか？",
+          "hint": "※ガス漏れがある場合でもかなり少量ずつの為、注意深く確認が必要です。",
+          "choices": [
+            [
+              "YES　ありました。",
+              "rb"
+            ],
+            [
+              "NO　ありません。",
+              "r9"
+            ]
+          ]
+        },
+        "r1": {
+          "type": "q",
+          "text": "お気を付けて作業をお願いします！",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r2": {
+          "type": "q",
+          "text": "配管を締め直して、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r3": {
+          "type": "q",
+          "text": "\"ガス解放弁ツマミ”を”自動”に切り替えて、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r4": {
+          "type": "q",
+          "text": "【 炭酸ガス切れ 】<br>※予備の炭酸ガスに交換し、配管のし直しを行ってから、再始動をお願いします。",
+          "hint": "※必要であれば、担当施工管理に炭酸ガスの補充を相談してください。",
+          "choices": []
+        },
+        "r5": {
+          "type": "q",
+          "text": "【 内部ガスホースの抜け 】\n※ホースをしっかりと奥まで差し込み、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r6": {
+          "type": "q",
+          "text": "【 Oリング不足 】\n※Oリングが無ければ、隙間から圧力が逃げてしまい、正常に作動しません。",
+          "hint": "※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "choices": []
+        },
+        "r7": {
+          "type": "q",
+          "text": "【 吸引口が狭くなっている為、水を吸い上げない 】\n※担当施工管理に連絡のうえ、”ラッパ状の吸い込み口”を交換してください。",
+          "hint": "",
+          "choices": []
+        },
+        "r8": {
+          "type": "q",
+          "text": "【 配管の隙間からガス漏れ 】\n※配管を締め直し、再始動をお願いします。",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "r9": {
+          "type": "q",
+          "text": "お気を付けて作業をお願いします！",
+          "hint": "ご安全に！",
+          "choices": []
+        },
+        "rb": {
+          "type": "q",
+          "text": "【 簡易診断では原因特定不明です 】\n※担当施工管理を経由して、整備部へ連絡し判断を仰いでください。",
+          "hint": "",
+          "choices": []
+        }
       }
     }
+  ],
+  "RESULTS": {
+    "tree_0": {
+      "r1": [
+        "①",
+        "電気系異常",
+        "整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r2": [
+        "②",
+        "リモコン、セレクタ、電工ドラム不良",
+        "ポンプから電源供給しているものを取り外して始動確認",
+        "いずれかの電線の短絡等が原因",
+        "self"
+      ],
+      "r3": [
+        "③",
+        "スターター不良",
+        "整備部へ連絡",
+        "クランキングのしすぎに注意",
+        "maintenance"
+      ],
+      "r4": [
+        "④",
+        "バッテリー不良",
+        "ジャンプスタート、電解液補充、バッテリー交換",
+        "逆接、ショート注意",
+        "self"
+      ],
+      "r5": [
+        "⑤",
+        "燃料不足",
+        "給油",
+        "燃料ポンプのエア抜きを行う",
+        "self"
+      ],
+      "r6": [
+        "⑥",
+        "エンジン燃料系統異常",
+        "整備部へ連絡",
+        "",
+        "maintenance"
+      ]
+    },
+    "tree_1": {
+      "r1": [
+        "①",
+        "給水圧力センサー不良",
+        "整備部へ連絡（センサー一時無効化を検討）",
+        "無効化した場合、フィルター確認をこまめに行う",
+        "maintenance"
+      ],
+      "r2": [
+        "②",
+        "1〜2次フィルター詰り",
+        "フィルター交換",
+        "",
+        "self"
+      ],
+      "r3": [
+        "③",
+        "ブースターポンプ異常",
+        "エンジン停止時にベルトの張り・亀裂等を確認し、整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r4": [
+        "④",
+        "ポンプ傾斜過大",
+        "傾きを修正し、ポンプと水位が平行になるように調整",
+        "センサー位置と水路との位置関係に注意",
+        "self"
+      ],
+      "r5": [
+        "⑤",
+        "給水量不足",
+        "ポンプ給水ラインの水漏れを確認。水漏れ箇所は修理する",
+        "場合によっては整備部へ連絡",
+        "self"
+      ],
+      "r6": [
+        "⑥",
+        "1次フィルター確認",
+        "1次フィルター交換",
+        "",
+        "self"
+      ],
+      "r7": [
+        "⑦",
+        "水中ポンプ等不良",
+        "吸上げ・吐出能力を確認し、不良であれば入替",
+        "",
+        "self"
+      ],
+      "r8": [
+        "⑧",
+        "水位センサー異常",
+        "整備部へ連絡",
+        "清掃等で復帰の可能性あり",
+        "maintenance"
+      ],
+      "r9": [
+        "⑨",
+        "ポンプクランクオイル不良",
+        "漏れ、圧力を確認し、整備部へ報告",
+        "",
+        "maintenance"
+      ],
+      "r10": [
+        "⑩",
+        "エンジンオーバーヒート",
+        "特に夏場や養生等で外気取入れが困難な場合に多発。側面扉を開放し外気を十分に導入して再確認",
+        "再発しない場合でも整備部へ連絡",
+        "maintenance"
+      ],
+      "r11": [
+        "⑪",
+        "エンジンオイル不良",
+        "エンジンオイルの量、漏れ等を確認し、整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r12": [
+        "⑫",
+        "エアクリーナー不良",
+        "インジケーターが赤なら内部フィルターを取り外し、エアブローで清掃して再始動",
+        "清掃後に再発する場合は整備部へ状況報告",
+        "self"
+      ],
+      "r13": [
+        "⑬",
+        "フューエルエレメント状態確認",
+        "エレメント、セパレーターにエアや水が混入しているか確認し、整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "contact": [
+        "-",
+        "原因特定不可",
+        "整備部へ連絡",
+        "確認結果を整理して状況報告する",
+        "maintenance"
+      ]
+    },
+    "tree_2": {
+      "r1": [
+        "①",
+        "エア不足",
+        "エアタンクドレンバルブ、および各部エア漏れ確認",
+        "エアが溜まらない場合、整備部へ連絡",
+        "self"
+      ],
+      "r2": [
+        "②",
+        "リミットスイッチ不良",
+        "シリンダーリミットスイッチの作動確認。整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r3": [
+        "③",
+        "PLCユニット不良",
+        "操作盤、PLCユニット各部の点灯状態を確認し、整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r4": [
+        "④",
+        "電気系統不良",
+        "整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r5": [
+        "⑤",
+        "電磁弁不良",
+        "整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r6": [
+        "⑥",
+        "エア経路確認",
+        "コンプレッサー流量、セーフティセレクターを含む各部エア漏れ確認。漏れ箇所は修理・交換",
+        "",
+        "self"
+      ],
+      "r7": [
+        "⑦",
+        "24V電源系統確認",
+        "リモコン、セレクター、電工ドラムを順に交換して動作確認",
+        "電源コネクタ根本に不具合が生じやすい",
+        "self"
+      ],
+      "r8": [
+        "⑧",
+        "整備部へ連絡",
+        "整備部へ連絡",
+        "",
+        "maintenance"
+      ]
+    },
+    "tree_3": {
+      "r1": [
+        "①",
+        "サーボモーター不良",
+        "整備部へ連絡。サーボモーター写真等を送付",
+        "エンジン回転が制御不能の可能性あり",
+        "maintenance"
+      ],
+      "r2": [
+        "②",
+        "高圧ライン詰り",
+        "ポンプ吐出部、セレクタ、アタッチメントそれぞれのブローを行う。セレクタやアタッチメントに詰りがある場合は交換",
+        "",
+        "self"
+      ],
+      "r3": [
+        "③",
+        "ポンプ〜アタッチメント間水漏れ",
+        "高圧ホース、カプラー、セレクター、アタッチメント各部の水漏れ確認。増し締めや該当部品交換",
+        "",
+        "self"
+      ],
+      "r4": [
+        "④",
+        "ポンプ内部水漏れ",
+        "2次フィルターの状態も確認してから整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r5": [
+        "⑤",
+        "高圧ライン詰り（ラプチャー作動）",
+        "ラプチャーディスク交換後、ポンプ吐出部・セレクタ・アタッチメントをブロー",
+        "ノズル詰りの可能性が高いため、アタッチメントのノズル確認推奨",
+        "self"
+      ],
+      "r6": [
+        "⑥",
+        "ブースターポンプ不良",
+        "ベルト張り調整、または整備部へ連絡",
+        "",
+        "maintenance"
+      ],
+      "r7": [
+        "⑦",
+        "水漏れ修理",
+        "増し締めやホース交換等",
+        "",
+        "self"
+      ],
+      "r8": [
+        "⑧",
+        "2次フィルター詰り等",
+        "フィルター交換",
+        "2次フィルターや水タンク内に繊維状の異物がある場合、整備部へ連絡",
+        "self"
+      ],
+      "r9": [
+        "⑨",
+        "水タンク水位確認",
+        "水タンク内の水位、およびポンプの傾きを確認。傾きがある場合は水平になるよう修正",
+        "チェックバルブの可能性もあり",
+        "self"
+      ],
+      "r10": [
+        "⑩",
+        "エア漏れ等",
+        "エアタンクドレンバルブや各部エア漏れを確認。エアが溜まらない場合は整備部へ連絡",
+        "",
+        "self"
+      ],
+      "r11": [
+        "⑪",
+        "ノズル（アタッチメント）交換",
+        "ノズル（アタッチメント）を交換",
+        "噴射されている水が大きく広がっている場合、ノズルが広がっている",
+        "self"
+      ],
+      "r12": [
+        "⑫",
+        "ニューマチックバルブ等不良",
+        "噴射時の給水タンク戻り水を確認してから整備部へ連絡",
+        "チェックバルブの可能性もあり",
+        "maintenance"
+      ]
+    },
+    "tree_4": {},
+    "tree_5": {},
+    "tree_6": {},
+    "tree_7": {},
+    "tree_8": {},
+    "tree_9": {}
   }
-  if (errors.length) console.error("未定義の遷移があります", errors);
+};
+const TREES = DATA.TREES;
+const RESULTS = DATA.RESULTS;
+let state = { treeId: null, nodeId: null, history: [] };
+function tree(){return TREES.find(t=>t.id===state.treeId)}
+function node(){return tree().nodes[state.nodeId]}
+function resultData(t,r){return RESULTS[t]&&RESULTS[t][r]}
+function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])).replace(/\n/g,"<br>")}
+function render(){document.getElementById("app").innerHTML=state.treeId?renderFlow():renderHome();bind()}
+function renderHome(){
+  if(TREES.length===1){state.treeId=TREES[0].id;state.nodeId=TREES[0].start;state.history=[];return renderFlow()}
+  const cards=TREES.map(t=>`<button class="flow-btn" data-tree="${t.id}"><span class="flow-mark" style="background:${t.color}"></span><span><span class="flow-title">${esc(t.title)}</span><span class="flow-sub">${esc(t.subtitle)}</span></span><span class="chev">›</span></button>`).join("");
+  return `<header class="topbar"><h1>フローチャート集</h1></header><main class="home"><section class="lead"><h2>項目を選んでください</h2></section><section class="flow-list">${cards}</section></main>`;
 }
-
-validate();
+function renderFlow(){
+  const t=tree();const n=node();const isResult=n===undefined&&resultData(t.id,state.nodeId);
+  const content=isResult?renderResult(t,state.nodeId):renderNode(t,n);
+  const back=state.history.length?`<button class="nav-btn" id="back">戻る</button>`:"";
+  return `<header class="topbar" style="background:${t.color}">${back}<h1>${esc(t.title)}</h1>${TREES.length>1?'<button class="nav-btn" id="home">TOP</button>':''}</header><main class="flow"><p class="step">ステップ ${state.history.length+1}</p>${content}</main>`;
+}
+function renderNode(t,n){
+  if(!n) return '<div class="panel">ノードが見つかりません</div>';
+  if(n.type==="i"){return `<section class="panel"><span class="badge i">確認作業</span><p class="question">${esc(n.text)}</p>${n.detail?`<div class="detail">${esc(n.detail)}</div>`:""}</section><button class="primary-btn" data-next="${n.next}" style="background:${t.color}">確認したので次へ</button>`}
+  const choices=(n.choices||[]).map(c=>`<button class="choice-btn" data-next="${c[1]}"><span>${esc(c[0])}</span><span class="chev">›</span></button>`).join("");
+  return `<section class="panel"><span class="badge q">確認項目</span><p class="question">${esc(n.text)}</p>${n.hint?`<div class="hint">${esc(n.hint)}</div>`:""}${n.hintImage?`<img class="hint-img" src="${n.hintImage}" alt="">`:""}</section><section class="choices">${choices}</section>`;
+}
+function renderResult(t,id){
+  const r=resultData(t.id,id);const[no,cause,action,note,sev]=r;
+  const label=sev==="self"?"現場で確認・対応":sev==="warning"?"状況報告":"整備部へ連絡";
+  const path=state.history.map(s=>{const it=t.nodes[s];return it?it.text:s}).join(" → ");
+  return `<section class="panel result ${sev}"><p class="result-label">${esc(no)}　${esc(label)}</p><h2>${esc(cause)}</h2>${action?`<dl class="kv"><dt>対応</dt><dd>${esc(action)}</dd></dl>`:""}${note?`<dl class="kv"><dt>備考</dt><dd>${esc(note)}</dd></dl>`:""}${path?`<p class="path"><strong>確認ルート</strong><br>${esc(path)}</p>`:""}</section><section class="actions"><button class="primary-btn" id="restart" style="background:${t.color}">最初から確認</button>${TREES.length>1?'<button class="secondary-btn" id="home">TOPに戻る</button>':''}</section>`;
+}
+function bind(){
+  document.querySelectorAll("[data-tree]").forEach(b=>b.addEventListener("click",()=>{const nt=TREES.find(t=>t.id===b.dataset.tree);state={treeId:nt.id,nodeId:nt.start,history:[]};render();scrollTo(0,0)}));
+  document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{state.history.push(state.nodeId);state.nodeId=b.dataset.next;render();scrollTo(0,0)}));
+  const home=document.getElementById("home");if(home)home.addEventListener("click",()=>{state={treeId:null,nodeId:null,history:[]};render();scrollTo(0,0)});
+  const back=document.getElementById("back");if(back)back.addEventListener("click",()=>{state.nodeId=state.history.pop();render();scrollTo(0,0)});
+  const r=document.getElementById("restart");if(r)r.addEventListener("click",()=>{const t=tree();state={treeId:t.id,nodeId:t.start,history:[]};render();scrollTo(0,0)});
+}
 render();
 </script>
 </body>
